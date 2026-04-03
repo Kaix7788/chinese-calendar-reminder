@@ -6,7 +6,130 @@
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <div id="app"></div>
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <h1>🌙 農曆紀念日提醒 — 設定</h1>
+    <div class="top-actions">
+      <button id="btn-export" class="btn btn-secondary">📤 匯出</button>
+      <button id="btn-import" class="btn btn-secondary">📥 匯入</button>
+      <input type="file" id="file-import" accept=".json" hidden>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Anniversary List -->
+    <section class="column-left">
+      <div class="list-header">
+        <h2>紀念日列表</h2>
+        <button id="btn-add" class="btn btn-primary">+ 新增</button>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="tab active" data-filter="all">全部 (<span id="count-all">0</span>)</button>
+        <button class="tab" data-filter="birthday">🎂 生日 (<span id="count-birthday">0</span>)</button>
+        <button class="tab" data-filter="memorial">🕯️ 祭祀 (<span id="count-memorial">0</span>)</button>
+      </div>
+
+      <div id="anniversary-list" class="anniversary-list">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Right Column -->
+    <section class="column-right">
+      <!-- Add/Edit Form -->
+      <div class="card" id="form-card">
+        <h3 id="form-title">新增紀念日</h3>
+        <form id="anniversary-form">
+          <input type="hidden" id="edit-id">
+
+          <div class="form-group">
+            <label for="input-name">名稱</label>
+            <input type="text" id="input-name" placeholder="例：阿媽生日" required>
+          </div>
+
+          <div class="form-group">
+            <label>類型</label>
+            <div class="type-selector">
+              <label class="type-option">
+                <input type="radio" name="type" value="birthday" checked>
+                <span>🎂 生日</span>
+              </label>
+              <label class="type-option">
+                <input type="radio" name="type" value="memorial">
+                <span>🕯️ 祭祀日</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>農曆日期</label>
+            <div class="date-selectors">
+              <select id="select-month"></select>
+              <select id="select-day"></select>
+              <label class="leap-month">
+                <input type="checkbox" id="check-leap"> 閏月
+              </label>
+            </div>
+            <div id="solar-preview" class="solar-preview"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="select-remind">提前提醒</label>
+            <select id="select-remind"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="input-note">備註</label>
+            <textarea id="input-note" rows="2" placeholder="選填..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-save">儲存</button>
+            <button type="button" class="btn btn-secondary" id="btn-cancel" hidden>取消</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sync Settings -->
+      <div class="card">
+        <h3>📅 同步設定</h3>
+
+        <div class="form-group">
+          <label for="input-calendar-name">自訂日曆名稱</label>
+          <input type="text" id="input-calendar-name" value="農曆紀念日">
+        </div>
+
+        <div class="form-group">
+          <label>同步範圍</label>
+          <div class="sync-years" id="sync-years">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div id="sync-status" class="sync-status"></div>
+
+        <button id="btn-sync" class="btn btn-sync">📅 同步到 Google 日曆</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Import modal -->
+  <div id="import-modal" class="modal" hidden>
+    <div class="modal-content">
+      <h3>匯入資料</h3>
+      <p>請選擇匯入方式：</p>
+      <div class="modal-actions">
+        <button id="btn-import-merge" class="btn btn-primary">合併（保留現有）</button>
+        <button id="btn-import-overwrite" class="btn btn-danger">覆蓋全部</button>
+        <button id="btn-import-cancel" class="btn btn-secondary">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
   <script src="../lib/lunar.js"></script>
   <script type="module" src="options.js"></script>
 </body>
