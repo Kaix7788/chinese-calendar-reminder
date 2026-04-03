@@ -20,7 +20,8 @@ export function createLunarConverter({ Lunar, Solar }) {
 
   function getNextSolarDate(lunarMonth, lunarDay, isLeapMonth, referenceDate) {
     const refYear = referenceDate.getFullYear();
-    const refTime = referenceDate.getTime();
+    const refDay = new Date(refYear, referenceDate.getMonth(), referenceDate.getDate());
+    const refTime = refDay.getTime();
     for (let y = refYear; y <= refYear + 2; y++) {
       const solar = lunarToSolar(y, lunarMonth, lunarDay, isLeapMonth);
       if (solar) {
