@@ -254,7 +254,7 @@ function handleImportFile(file) {
         return;
       }
       pendingImportData = data;
-      importModal.hidden = false;
+      importModal.classList.add('active');
     } catch {
       showToast('無法解析 JSON 檔案', true);
     }
@@ -264,12 +264,16 @@ function handleImportFile(file) {
 
 async function executeImport(mode) {
   if (!pendingImportData) return;
-  await importData(pendingImportData, mode);
-  pendingImportData = null;
-  importModal.hidden = true;
-  await renderList();
-  await updateSyncStatus();
-  showToast(mode === 'overwrite' ? '已覆蓋全部資料' : '已合併資料');
+  try {
+    await importData(pendingImportData, mode);
+    pendingImportData = null;
+    importModal.classList.remove('active');
+    await renderList();
+    await updateSyncStatus();
+    showToast(mode === 'overwrite' ? '已覆蓋全部資料' : '已合併資料');
+  } catch (err) {
+    showToast(`匯入失敗：${err.message}`, true);
+  }
 }
 
 function setupEventListeners() {
@@ -349,7 +353,7 @@ function setupEventListeners() {
   document.getElementById('btn-import-overwrite').addEventListener('click', () => executeImport('overwrite'));
   document.getElementById('btn-import-cancel').addEventListener('click', () => {
     pendingImportData = null;
-    importModal.hidden = true;
+    importModal.classList.remove('active');
   });
 }
 
