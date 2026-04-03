@@ -98,6 +98,23 @@ export async function batchCreateEvents(token, calendarId, events) {
   return results;
 }
 
+export async function deleteEventsByTitle(token, calendarId, title) {
+  const q = encodeURIComponent(title);
+  const data = await apiRequest(
+    token,
+    `${CALENDAR_API}/calendars/${encodeURIComponent(calendarId)}/events?q=${q}&maxResults=2500`
+  );
+  const events = (data.items || []).filter((e) => e.summary === title);
+  for (const event of events) {
+    await apiRequest(
+      token,
+      `${CALENDAR_API}/calendars/${encodeURIComponent(calendarId)}/events/${event.id}`,
+      { method: 'DELETE' }
+    );
+  }
+  return events.length;
+}
+
 export function formatEventTitle(anniversary) {
   const emoji = TYPE_EMOJIS[anniversary.type] || '';
   const lunarDate = `農曆${formatLunarMonth(anniversary.lunarMonth)}${formatLunarDay(anniversary.lunarDay)}`;

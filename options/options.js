@@ -5,6 +5,7 @@ import {
 } from '../shared/storage.js';
 import {
   getAuthToken, findOrCreateCalendar, clearEvents, batchCreateEvents, formatEventTitle,
+  deleteEventsByTitle,
 } from '../shared/calendar-api.js';
 import {
   ANNIVERSARY_TYPES, TYPE_EMOJIS, DEFAULT_SETTINGS,
@@ -37,6 +38,8 @@ const btnExport = document.getElementById('btn-export');
 const btnImport = document.getElementById('btn-import');
 const fileImport = document.getElementById('file-import');
 const importModal = document.getElementById('import-modal');
+const deleteModal = document.getElementById('delete-modal');
+const deleteModalText = document.getElementById('delete-modal-text');
 const syncStatus = document.getElementById('sync-status');
 const calendarNameInput = document.getElementById('input-calendar-name');
 const syncYearsContainer = document.getElementById('sync-years');
@@ -243,6 +246,44 @@ async function exportData() {
 }
 
 let pendingImportData = null;
+let pendingDeleteId = null;
+
+function showDeleteModal(anniversary) {
+  pendingDeleteId = anniversary.id;
+  const emoji = TYPE_EMOJIS[anniversary.type] || '';
+  deleteModalText.textContent = `確定要刪除「${emoji} ${anniversary.name}」嗎？`;
+  deleteModal.classList.add('active');
+}
+
+async function executeDelete(alsoDeleteCalendar) {
+  if (!pendingDeleteId) return;
+  const id = pendingDeleteId;
+  try {
+    const anniversaries = await getAnniversaries();
+    const anniversary = anniversaries.find((a) => a.id === id);
+
+    if (alsoDeleteCalendar && anniversary) {
+      const settings = await getSettings();
+      if (settings.googleCalendarId) {
+        const token = await getAuthToken();
+        const title = formatEventTitle(anniversary);
+        const deleted = await deleteEventsByTitle(token, settings.googleCalendarId, title);
+        showToast(`已刪除本地紀念日及 ${deleted} 個日曆事件`);
+      } else {
+        showToast('尚未同步過日曆，僅刪除本地紀念日');
+      }
+    }
+
+    await deleteAnniversary(id);
+    if (!alsoDeleteCalendar) showToast('已刪除');
+    renderList();
+  } catch (err) {
+    showToast(`刪除失敗：${err.message}`, true);
+  } finally {
+    pendingDeleteId = null;
+    deleteModal.classList.remove('active');
+  }
+}
 
 function handleImportFile(file) {
   const reader = new FileReader();
@@ -325,11 +366,9 @@ function setupEventListeners() {
     }
     const deleteBtn = e.target.closest('[data-delete]');
     if (deleteBtn) {
-      if (confirm('確定要刪除這筆紀念日嗎？')) {
-        await deleteAnniversary(deleteBtn.dataset.delete);
-        renderList();
-        showToast('已刪除');
-      }
+      const anniversaries = await getAnniversaries();
+      const anniversary = anniversaries.find((a) => a.id === deleteBtn.dataset.delete);
+      if (anniversary) showDeleteModal(anniversary);
     }
   });
 
@@ -354,6 +393,14 @@ function setupEventListeners() {
   document.getElementById('btn-import-cancel').addEventListener('click', () => {
     pendingImportData = null;
     importModal.classList.remove('active');
+  });
+
+  // Delete modal buttons
+  document.getElementById('btn-delete-local').addEventListener('click', () => executeDelete(false));
+  document.getElementById('btn-delete-both').addEventListener('click', () => executeDelete(true));
+  document.getElementById('btn-delete-cancel').addEventListener('click', () => {
+    pendingDeleteId = null;
+    deleteModal.classList.remove('active');
   });
 }
 
