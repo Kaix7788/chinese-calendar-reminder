@@ -21,27 +21,7 @@ Chrome Extension，記錄農曆紀念日（長輩生日、祭祀日），自動�
 
 ## 安裝
 
-### 開發者模式安裝
-
-```bash
-git clone https://github.com/Kaix7788/chinese-calendar-reminder.git
-cd chinese-calendar-reminder
-npm install
-```
-
-1. 開啟 Chrome → `chrome://extensions`
-2. 啟用「開發人員模式」
-3. 點擊「載入未封裝項目」→ 選擇專案資料夾
-
-### Google Calendar 同步設定
-
-使用同步功能前需設定 Google Cloud：
-
-1. 前往 [Google Cloud Console](https://console.cloud.google.com/) 建立專案
-2. 啟用 **Google Calendar API**
-3. 建立 OAuth 2.0 Client ID（類型：Chrome Extension），填入你的 Extension ID
-4. 設定 OAuth 同意畫面，加入 `calendar` scope
-5. 將 Client ID 填入 `manifest.json` 的 `oauth2.client_id`
+從 Chrome Web Store 安裝（即將上架）。
 
 ## 使用方式
 
@@ -60,7 +40,6 @@ npm install
 | 儲存 | chrome.storage.local |
 | 授權 | chrome.identity API (OAuth 2.0) |
 | 日曆 | Google Calendar REST API v3 |
-| 測試 | Vitest (30 tests) |
 
 ## 專案結構
 
@@ -73,17 +52,8 @@ npm install
 │   ├── storage.js          # chrome.storage CRUD
 │   └── calendar-api.js     # Google Calendar API
 ├── lib/            # lunar-javascript 瀏覽器 bundle
-├── icons/          # 擴充功能圖示
-└── tests/          # 單元測試
+└── icons/          # 擴充功能圖示
 ```
-
-## 測試
-
-```bash
-npm test
-```
-
-30 個測試涵蓋農曆轉換、資料儲存、Google Calendar API 三個模組。
 
 ## License
 
