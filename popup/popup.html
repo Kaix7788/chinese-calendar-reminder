@@ -6,7 +6,29 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div id="app"></div>
+  <header class="header">
+    <span class="title">🌙 農曆紀念日</span>
+    <div class="header-actions">
+      <button id="btn-sync" class="btn-icon" title="同步到 Google 日曆">📅</button>
+      <button id="btn-settings" class="btn-icon" title="設定">⚙️</button>
+    </div>
+  </header>
+
+  <div id="upcoming-list" class="upcoming-list">
+  </div>
+
+  <div id="empty-state" class="empty-state" hidden>
+    <div class="empty-icon">🎉</div>
+    <div class="empty-text">近兩個月沒有紀念日</div>
+    <div id="next-anniversary" class="next-anniversary"></div>
+  </div>
+
+  <footer class="footer">
+    <a href="#" id="link-manage">📋 管理所有紀念日 →</a>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+
   <script src="../lib/lunar.js"></script>
   <script type="module" src="popup.js"></script>
 </body>
