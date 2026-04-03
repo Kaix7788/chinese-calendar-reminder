@@ -8,7 +8,7 @@
     "storage"
   ],
   "oauth2": {
-    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "client_id": "316882634581-dgflut1llcm5dd0tp5tlq5bd6lhabubp.apps.googleusercontent.com",
     "scopes": [
       "https://www.googleapis.com/auth/calendar"
     ]
