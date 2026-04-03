@@ -69,9 +69,12 @@ export async function getAllData() {
 }
 
 export async function importData(data, mode) {
+  const anniversaries = data.anniversaries || [];
+  const settings = data.settings || {};
+
   if (mode === 'overwrite') {
-    await saveAnniversaries(data.anniversaries);
-    await chrome.storage.local.set({ [STORAGE_KEYS.SETTINGS]: data.settings });
+    await saveAnniversaries(anniversaries);
+    await chrome.storage.local.set({ [STORAGE_KEYS.SETTINGS]: settings });
     return;
   }
   const existing = await getAnniversaries();
@@ -81,6 +84,6 @@ export async function importData(data, mode) {
       e.lunarMonth === imported.lunarMonth && e.lunarDay === imported.lunarDay &&
       e.isLeapMonth === imported.isLeapMonth
     );
-  const newItems = data.anniversaries.filter((item) => !isDuplicate(item));
+  const newItems = anniversaries.filter((item) => !isDuplicate(item));
   await saveAnniversaries([...existing, ...newItems]);
 }
